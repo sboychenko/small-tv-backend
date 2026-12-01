@@ -1,12 +1,14 @@
 # Small TV Backend
 
-Python-сервис отдаёт данные для экрана Smart TV. Публичный маршрут [`GET /small-tv`](https://app.sboychenko.ru/small-tv) доступен без авторизации.
+Python-сервис отдаёт данные для экрана Smart TV. Публичный маршрут [`GET /small-tv`](https://example.ru/small-tv) доступен без авторизации.
 
 ```json
 {"youtube":{"subscribers":274,"views":123901}}
 ```
 
 Значения в примере условные. YouTube округляет публичный счётчик подписчиков вниз до трёх значащих цифр. Если счётчик скрыт, сервис отдаёт `null` в поле `subscribers`. Дополнительные источники можно добавлять отдельными объектами верхнего уровня.
+
+В примерах и файлах проекта `example.ru` — заглушка. Перед развёртыванием подставь свой домен в конфигурацию Nginx и URL источника данных в теме.
 
 ## Устройство и тема
 
@@ -16,7 +18,7 @@ Python-сервис отдаёт данные для экрана Smart TV. Пу
 
 Чтобы изменить оформление, открой [`youtube-dash-1.stheme`](youtube-dash-1.stheme) в редакторе и экспортируй обновлённый пакет. Установи его через веб-интерфейс устройства и выбери **Theme clock**. [Открыть SmallTV Studio](https://giovi321.github.io/smalltv-studio/)
 
-Тема опрашивает `http://app.sboychenko.ru/small-tv` каждые 300 секунд и отображает `youtube.subscribers` и `youtube.views`. Для проверки источника в браузерном редакторе, открытом по HTTPS, используй [HTTPS-адрес API](https://app.sboychenko.ru/small-tv).
+Тема опрашивает `http://example.ru/small-tv` каждые 300 секунд и отображает `youtube.subscribers` и `youtube.views`. Для проверки источника в браузерном редакторе, открытом по HTTPS, используй [HTTPS-адрес API](https://example.ru/small-tv).
 
 ### Как выглядит экран
 
@@ -60,12 +62,12 @@ curl -i http://127.0.0.1:18769/small-tv
 ```sh
 cd /root/small-tv
 docker compose up -d --build
-curl -fsS https://app.sboychenko.ru/small-tv
+curl -fsS https://example.ru/small-tv
 ```
 
 ### Nginx и доступ по HTTP
 
-Маршрут [`http://app.sboychenko.ru/small-tv`](http://app.sboychenko.ru/small-tv) отдаёт JSON напрямую, без TLS и редиректа. HTTPS тоже доступен. Остальные пути на порту 80, включая `/small-tv/` со слешем, перенаправляются на HTTPS.
+Маршрут [`http://example.ru/small-tv`](http://example.ru/small-tv) отдаёт JSON напрямую, без TLS и редиректа. HTTPS тоже доступен. Остальные пути на порту 80, включая `/small-tv/` со слешем, перенаправляются на HTTPS.
 
 1. Установи `nginx.conf` как `/etc/nginx/snippets/small-tv.conf` и подключи его через `include /etc/nginx/snippets/small-tv.conf;` внутри существующего HTTPS-блока домена.
 2. Замени существующий блок `server` для порта 80 содержимым `nginx-http.conf`. Редирект задан внутри `location /`, чтобы точное правило `location = /small-tv` могло обработать запрос. Правила `return` и `if` с редиректом на уровне HTTP-блока нужно удалить, поскольку они выполняются до выбора `location`.
@@ -73,8 +75,8 @@ curl -fsS https://app.sboychenko.ru/small-tv
 
 ```sh
 sudo nginx -t && sudo systemctl reload nginx
-curl -i http://app.sboychenko.ru/small-tv
-curl -I http://app.sboychenko.ru/
+curl -i http://example.ru/small-tv
+curl -I http://example.ru/
 ```
 
 Первый запрос должен вернуть `200` с JSON при заполненном кэше, второй — `301` на HTTPS. Для редактора темы, открытого по HTTPS, используй HTTPS-адрес API, поскольку браузер может блокировать HTTP-запрос как смешанный контент.
