@@ -1,0 +1,13 @@
+services:
+  app:
+    build: .
+    image: small-tv:local
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "127.0.0.1:18769:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/healthz', timeout=2).close()"]
+      interval: 30s
+      timeout: 4s
+      retries: 3
